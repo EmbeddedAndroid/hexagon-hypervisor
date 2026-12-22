@@ -17,6 +17,9 @@
 #include <asid.h>
 #include <create.h>
 #include <linear.h>
+#include <translate.h>
+#include <h2_common_pmap.h>
+#include <h2_common_vmblock.h>
 
 void H2K_interrupt_restore();
 
@@ -48,6 +51,8 @@ struct {
 	u32_t *maskptrs[CPUS];
 } TH_vm;
 
+H2K_vmblock_t TH_parent;
+
 void TH_vm_init()
 {
 	int i;
@@ -60,7 +65,10 @@ void TH_vm_init()
 	}
 	TH_vm.vm.contexts = &TH_vm.contexts[0];
 	TH_vm.vm.max_cpus = CPUS;
+	TH_vm.vm.vmidx = 2;
 	H2K_kg.vmblocks[2] = &TH_vm.vm;
+	TH_parent.fence_hi = 0x100000;
+	H2K_kg.vmblocks[1] = &TH_parent;
 }
 
 H2K_thread_context *TH_me = NULL;
@@ -85,6 +93,8 @@ int main()
 	H2K_thread_context *c;
 	H2K_thread_context *d;
 	u32_t asid;
+	H2K_offset_t vm_map = { .raw = 0 };
+	H2K_translation_t trans;
 	H2K_vmblock_t *vmblock = &TH_vm.vm;
 	__asm__ __volatile(GLOBAL_REG_STR " = %0 " : : "r"(&H2K_kg));
 	H2K_readylist_init();
@@ -137,6 +147,18 @@ int main()
 	if ((b->elr) != ((u32_t)test_thread)) FAIL("Incorrect return address");
 	if (b->gp != a->gp) FAIL("Incorrect inheritance of GP");
 	if (b->vmblock != vmblock) FAIL("vmblock is non-NULL");
+
+	/* The first CPU's identity map must not override the VM map's attributes */
+	vm_map.pages = 0;
+	vm_map.size = SIZE_4M;
+	vm_map.xwru = URWX;
+	vm_map.cccc = DEVICE_TYPE;
+	vmblock->guestmap.ptb = vm_map.raw;
+	vmblock->guestmap.fields.type = H2K_ASID_TRANS_TYPE_OFFSET;
+	vmblock->guestmap.fields.vmid = 1;
+	trans = H2K_translate(H2K_translate_default(0x10000000), H2K_gp->asid_table[b->ssr_asid]);
+	if (trans.pn != (0x10000000 >> PAGE_BITS)) FAIL("Wrong page from first CPU's map");
+	if (trans.cccc != DEVICE_TYPE) FAIL("First CPU's map overrides VM cache attributes");
 
 	vmblock->pmap = 0x12345678;
 	if (H2K_thread_create(((u32_t)test_thread), (u32_t)&stack,0xdeadbeef,2,vmblock,a) 

@@ -34,6 +34,7 @@ IN_SECTION(".text.misc.create") s32_t H2K_thread_create_no_squash(u32_t pc, u32_
 	H2K_offset_t identity_offset = {
 		.pages = 0,
 		.cccc = 7,
+		.weak_ccc = 1,  // the VM's own map decides
 		.size = 6,
 		.xwru = 0xf,
 	};

@@ -28,7 +28,8 @@ Rejects an out-of-range priority, a priority better than the VM's
 ``bestprio``, an unaligned stack, or an unaligned PC.  Under the BKL, it takes
 a context from ``vmblock->free_threads`` and initializes its registers,
 priority, trap mask, TLB index mask, continuation, guest entry state, and
-address-space ID.  The first CPU gets an identity offset mapping; later CPUs
+address-space ID.  The first CPU gets an identity offset mapping with
+``weak_ccc`` set, so the VM's guest map decides the cache attributes; later CPUs
 inherit the current thread's translation information.
 
 The new context is attached to the VM, the VM CPU count is incremented, and
