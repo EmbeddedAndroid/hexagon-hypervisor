@@ -11,15 +11,20 @@
 #define L2_WAYS 4
 #define DC_SETS (16*1024/32/8)
 #define DC_WAYS 8
-#define IC_SETS (16*1024/32/8)
-#define IC_WAYS 8
 #elif ARCHV >= 5
 #define L2_WAYS 4
 #define L2_SETS (512*1024/32/L2_WAYS)
 #define DC_WAYS 8
 #define DC_SETS (32*1024/32/DC_WAYS)
-#define IC_WAYS 8
-#define IC_SETS (32*1024/32/IC_WAYS)
+#endif
+
+/* The set is in Rs[13:5] at most. r0 is not reset between ways, so a way
+   has to span all of it. */
+#define IC_SETS 512
+#if ARCHV >= 68
+#define IC_WAYS 2	// from V69 on icinvidx drops all ways of a set
+#else
+#define IC_WAYS 4
 #endif
 
 #if 0
