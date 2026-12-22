@@ -77,6 +77,7 @@ FUNC_START H2K_cache_d_cleaninv .text.misc.cache .p2align 4
 	{
 		r0 = add(r0,#1)
 	}:endloop1
+	syncht
 	jumpr r31
 FUNC_END H2K_cache_d_cleaninv
 
@@ -94,6 +95,7 @@ FUNC_START H2K_cache_d_clean .text.misc.cache .p2align 4
 	{
 		r0 = add(r0,#1)
 	}:endloop1
+	syncht
 	jumpr r31
 FUNC_END H2K_cache_d_clean
 
@@ -110,6 +112,7 @@ FUNC_START H2K_cache_i_inv .text.misc.cache .p2align 4
 	{
 		r0 = add(r0,#1)
 	}:endloop1
+	isync
 	jumpr r31
 FUNC_END H2K_cache_i_inv
 

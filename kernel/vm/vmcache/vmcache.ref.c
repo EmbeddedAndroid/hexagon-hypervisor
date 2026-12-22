@@ -46,6 +46,7 @@ void H2K_vmtrap_cachectl(H2K_thread_context *me)
 	case H2K_CACHECTL_ICKILL:
 	case H2K_CACHECTL_ICINVA:
 		H2K_ickill();
+		H2K_isync();
 		return;
 
 	case H2K_CACHECTL_DCKILL:
